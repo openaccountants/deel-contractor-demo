@@ -17,7 +17,7 @@ import sys
 
 import deel_client
 import contractor_check
-from oa_client import OAClient
+from oa_client import OAClient, format_trust
 
 STATUS = {"ok": "✅", "warn": "⚠️ ", "info": "ℹ️ "}
 
@@ -40,7 +40,7 @@ def run(source: str, oa: OAClient) -> None:
         print(f"\n🌍  {f['name']} · {kind} · ${f['ytd_paid']:,.0f} YTD · form: {f['form_on_file'] or 'none'}{tag}")
 
         v = contractor_check.check(f, skill)
-        trust = f"tier {v.get('tier')}" + (f", signed off by {v['verifier']}" if v.get("verifier") else "")
+        trust = format_trust(v, live=oa.live)
         print(f"    OpenAccountants → {v.get('oa_skill_name') or 'contractor rules'}  ({trust})")
         print(f"    {STATUS.get(v['status'], '')} {v['headline']}")
         print(f"       {v['detail']}")
@@ -48,7 +48,7 @@ def run(source: str, oa: OAClient) -> None:
 
 def main(argv: list[str]) -> int:
     oa = OAClient()
-    mode = "LIVE" if oa.live else "MOCK (set OA_MCP_TOKEN + DEEL_API_TOKEN to go live)"
+    mode = "LIVE" if oa.live else "MOCK (bundled sample fixture; set OA_MCP_TOKEN + DEEL_API_TOKEN for live MCP rules)"
     print(f"Deel → OpenAccountants · contractor-tax demo  [{mode}]")
     here = os.path.dirname(os.path.abspath(__file__))
     source = argv[1] if len(argv) > 1 else os.path.join(here, "samples", "contractors.json")
